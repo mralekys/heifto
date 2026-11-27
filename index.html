@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova — Hardware Educacional · Pedagogia</title>
+<style>
+:root{
+  --ink:#1c1b22; --muted:#5d5b6b; --line:#cfcbd8; --bg:#efeaf4; --paper:#fff;
+  --pri:#4b2a82; --pri2:#6f46b0; --lav:#dcc9e6; --ok:#1d7a46; --bad:#b3261e; --warn:#b26a00;
+  --mono: "Courier New", Courier, monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:700}
+.btn:hover{background:var(--pri2)}
+.btn.sec{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+.btn.danger{background:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:.85rem;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=password],textarea{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--pri2)}
+.wordmark{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.wordmark i{font-weight:300;font-style:italic;letter-spacing:-1px;margin-left:2px}
+
+/* ---------- login ---------- */
+.login{max-width:520px;margin:6vh auto;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(40,20,80,.15)}
+.login .top{background:linear-gradient(135deg,var(--lav),#c3a6d8);padding:26px 28px}
+.login .top .wordmark{font-size:3rem;color:#241447}
+.login .top h1{margin:8px 0 0;font-size:1.15rem;color:#241447}
+.login .body{padding:24px 28px}
+.login label{font-weight:700;display:block;margin-bottom:6px}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;min-height:1.2em}
+.linkbtn{background:none;border:0;color:var(--pri);text-decoration:underline;padding:4px 0;font-size:.95rem}
+
+/* ---------- capa ---------- */
+.capa{max-width:860px;margin:3vh auto;background:var(--paper);box-shadow:0 8px 30px rgba(40,20,80,.15)}
+.capa .faixa{background:linear-gradient(160deg,#dfcbe8 0%,#c9aedb 60%,#b48fd0 100%);padding:34px 40px 26px;position:relative}
+.capa .faixa .num{position:absolute;right:40px;top:26px;font-size:2.6rem;font-weight:800;color:#241447}
+.capa .faixa .num small{display:block;font-size:.8rem;font-weight:600;text-align:right;margin-top:-4px}
+.capa .wordmark{font-size:4.6rem;color:#241447;text-align:center}
+.capa .sub{text-align:center;font-size:.85rem;color:#3b2a66;margin-top:2px}
+.capa .titulo{margin:22px auto 0;background:#fff;max-width:92%;padding:12px 26px;border-radius:2px}
+.capa .titulo h1{margin:0;font-size:1.9rem;letter-spacing:.5px;color:#111}
+.capa .titulo h2{margin:0;font-size:1.25rem;font-weight:700;color:#111}
+.capa .corpo{padding:26px 40px 30px}
+.capa h3{text-align:center;margin:0 0 14px;font-size:1.15rem}
+.capa ol{padding-left:22px;margin:0}
+.capa ol li{margin:7px 0;text-align:justify}
+.capa table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}
+.capa th,.capa td{border:1px solid #666;padding:6px 10px;text-align:center}
+.capa th{background:#eee}
+.capa td.l{text-align:left}
+.capa .ident{margin:20px 0 0;padding:12px 16px;border:2px solid var(--pri);border-radius:8px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:center}
+.capa .rodape{border-top:1px solid #999;margin:24px 40px 0;padding:14px 0 22px;display:flex;justify-content:space-between;gap:14px;font-size:.85rem;color:#444;flex-wrap:wrap}
+.capa .acoes{text-align:center;margin-top:22px}
+
+/* ---------- barra da prova ---------- */
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--pri);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.bar .in{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar .wordmark{font-size:1.7rem;color:#241447}
+.bar .who{font-size:.9rem;color:var(--muted);flex:1;min-width:140px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.5rem;color:var(--pri);padding:2px 12px;border:2px solid var(--pri);border-radius:8px}
+.timer.low{color:var(--bad);border-color:var(--bad);animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.55}}
+.prog{font-size:.9rem;color:var(--muted)}
+.layout{max-width:1080px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start}
+.nav{position:sticky;top:72px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.nav h4{margin:0 0 8px;font-size:.9rem}
+.nav .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.nav .grid button{border:1px solid #aaa;background:#fff;border-radius:6px;padding:4px 0;font-size:.82rem;font-weight:700}
+.nav .grid button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.nav .leg{font-size:.78rem;color:var(--muted);margin-top:8px}
+
+/* ---------- parte e questão ---------- */
+.parte{background:var(--pri);color:#fff;padding:14px 20px;border-radius:10px;margin:22px 0 12px}
+.parte:first-child{margin-top:0}
+.parte b{font-size:1.1rem}
+.parte span{display:block;font-size:.88rem;opacity:.9}
+.q{background:var(--paper);border:1px solid #d8d3e2;border-radius:4px;padding:18px 26px 20px;margin:0 0 16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.qhead .t{font-weight:800;font-size:1.02rem;white-space:nowrap}
+.qbar{flex:1;height:10px;border-top:1px solid #8a8a8a;border-bottom:1px solid #8a8a8a;
+  background:repeating-linear-gradient(135deg,#999 0 1px,transparent 1px 4px),repeating-linear-gradient(45deg,#999 0 1px,transparent 1px 4px)}
+.qhead .src{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.qhead .src .wordmark{font-size:1.25rem;color:#222}
+.qhead .src small{font-size:.72rem;color:var(--muted)}
+.q p{margin:0 0 9px;text-align:justify;hyphens:auto}
+.q p.ref{text-align:right;font-size:.82rem;margin:-2px 0 10px 12%;line-height:1.3}
+.q p.porque{text-align:center;font-weight:700;margin:2px 0 6px}
+.q .mono,.q code{font-family:var(--mono);font-size:.93em}
+.q ul.pontos{margin:0 0 9px;padding-left:22px}
+.q ul.pontos li{margin:3px 0}
+.itens{margin:0 0 10px;padding-left:34px}
+.item{display:flex;gap:10px;margin:5px 0;text-align:justify}
+.item .lab{min-width:2.4em}
+.q pre.code{font-family:var(--mono);font-size:.88rem;line-height:1.5;margin:6px 0 12px;white-space:pre-wrap;word-break:break-word;background:none;border:0;padding:0;overflow-x:auto}
+.figwrap{text-align:center;margin:8px 0 12px}
+.fig{max-width:100%;height:auto}
+.fig.w25{width:25%}.fig.w30{width:30%}.fig.w40{width:42%}.fig.w50{width:50%}.fig.w55{width:55%}
+.fig.w60{width:60%}.fig.w65{width:65%}.fig.w70{width:70%}.fig.w75{width:75%}.fig.w80{width:80%}
+.fig.w90{width:92%}.fig.w95{width:96%}.fig.w100{width:100%}
+.alts{margin-top:6px}
+.alt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;margin:2px -8px;border-radius:8px;cursor:pointer;position:relative}
+.alt:hover{background:#f4effa}
+.alt input{position:absolute;opacity:0;pointer-events:none}
+.alt .bul{flex:0 0 auto;width:1.45em;height:1.45em;border-radius:50%;background:#111;color:#fff;font-weight:800;font-size:.8em;display:flex;align-items:center;justify-content:center;margin-top:.22em;border:2px solid #111}
+.alt .atxt{flex:1;min-width:0;text-align:justify}
+.alt.sel{background:#ebe0f7;box-shadow:inset 0 0 0 2px var(--pri2)}
+.alt.sel .bul{background:var(--pri2);border-color:var(--pri2)}
+.alts.mono .atxt,.alts.codealt .atxt{font-family:var(--mono);font-size:.92rem}
+.alts.codealt .atxt pre{margin:0}
+.alts.math .atxt{font-family:"Cambria Math","Times New Roman",serif;font-size:1.05em}
+.alts.figalt .alt{align-items:center}
+.alts.figalt .figwrap{margin:2px 0}
+.rel .l{padding-left:0}.rel .l2{padding-left:16px}
+.rel{font-size:.95rem}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.85rem;color:var(--muted)}
+.qfoot .limpar{background:none;border:0;color:var(--pri);text-decoration:underline;padding:2px;font-size:.85rem}
+.entrega{background:#fff;border:2px dashed var(--pri);border-radius:12px;padding:22px;text-align:center;margin:10px 0 40px}
+
+/* ---------- modal / toast ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,10,40,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:#fff;border-radius:12px;max-width:460px;width:100%;padding:24px}
+.modal h3{margin:0 0 10px}
+.modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#241447;color:#fff;padding:12px 20px;border-radius:10px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+
+/* ---------- resultado ---------- */
+.res{max-width:820px;margin:4vh auto;background:#fff;border-radius:14px;padding:30px;box-shadow:0 8px 30px rgba(40,20,80,.15)}
+.res h1{margin:0 0 4px;font-size:1.5rem}
+.nota{font-size:3.4rem;font-weight:800;color:var(--pri);line-height:1.1}
+.nota small{font-size:1.1rem;color:var(--muted);font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:12px 0}
+.chip{border-radius:6px;padding:5px 0;text-align:center;font-size:.8rem;font-weight:700;color:#fff}
+.chip.c{background:var(--ok)}.chip.e{background:var(--bad)}.chip.b{background:#8d8a99}
+.status{padding:10px 14px;border-radius:8px;margin:12px 0;font-size:.95rem}
+.status.ok{background:#e4f4ea;color:#0f5a30}.status.warn{background:#fff3da;color:#7a4a00}.status.bad{background:#fde7e5;color:#8c1d16}
+.parts{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.95rem}
+.parts th,.parts td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+textarea.cod{font-family:var(--mono);font-size:.78rem;height:96px}
+
+/* ---------- professor ---------- */
+.prof{max-width:1180px;margin:0 auto;padding:16px}
+.prof .card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.prof h2{margin:0 0 10px}
+.prof .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+table.tb{width:100%;border-collapse:collapse;font-size:.9rem}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.tb th{background:#f3eef9}
+.scroll{overflow-x:auto}
+.gab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;font-size:.88rem}
+@media(max-width:860px){
+  body{font-size:16px}
+  .layout{grid-template-columns:1fr;padding:10px}
+  .nav{position:static;order:-1}
+  .nav .grid{grid-template-columns:repeat(10,1fr)}
+  .q{padding:14px 14px 16px}
+  .qhead .src small{display:none}
+  .capa .faixa,.capa .corpo{padding-left:18px;padding-right:18px}
+  .capa .faixa .num{position:static;text-align:center;margin-top:8px}
+  .capa .faixa .num small{text-align:center}
+  .capa .wordmark{font-size:3.2rem}
+  .capa .rodape{margin:20px 18px 0}
+  .itens{padding-left:6px}
+  .fig.w25,.fig.w30,.fig.w40,.fig.w50,.fig.w55{width:70%}
+  .fig.w60,.fig.w65,.fig.w70,.fig.w75,.fig.w80{width:100%}
+}
+
+/* ---------- proteção contra cópia (somente na tela da prova) ---------- */
+#s-prova, #s-prova *{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+#s-prova img{-webkit-user-drag:none;user-drag:none}
+#s-prova ::selection{background:transparent}
+@media print{ #s-prova, .bar{display:none!important} body::before{content:"Impressão não permitida durante a prova.";font-size:20px} }
+.capa .imgia{margin:20px auto 0;max-width:92%;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(20,10,60,.25)}
+.capa .imgia svg{display:block;width:100%;height:auto}
+
+.capa .inst{padding:0 0 6px;text-align:center;background:#fff}
+.capa .insthead{display:block;width:100%;height:auto}
+.capa .mec{margin:14px 20px 0;font-size:.95rem;line-height:1.45;color:#222}
+.capa .mec b{font-size:1rem;color:#111}
+.capa .listra{margin:14px 40px 0;display:flex;align-items:flex-end;gap:0}
+.capa .listra .v{flex:1;height:9px;background:linear-gradient(90deg,#1b7f3a,#2ea04f 70%,#1b7f3a);border-radius:2px 0 0 0}
+.capa .listra .r{flex:0 0 22%;height:9px;background:#e11d2a;margin-bottom:-4px}
+.capa .listra{border-bottom:3px solid #e11d2a;padding-bottom:0}
+.capa .avtit{margin:26px 20px 18px;font-size:2rem;letter-spacing:.5px;color:#000}
+.capa .campos{margin:0 40px;display:grid;gap:10px;text-align:left}
+.capa .campos div{border:2px solid #b5b5b5;padding:10px 14px;font-size:1.05rem;background:#fff}
+.capa .inst .imgia{margin:20px 40px 0;max-width:none}
+@media(max-width:640px){.capa .avtit{font-size:1.4rem}.capa .campos,.capa .listra,.capa .inst .imgia{margin-left:16px;margin-right:16px}}
+
+</style>
+</head>
+<body>
+
+<!-- Formulário estático (Netlify Forms): trilha de auditoria das notas -->
+<form name="resultados-hardware-educacional-pedagogia" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="resultados-hardware-educacional-pedagogia">
+  <input name="bot-field">
+  <input name="matricula"><input name="nome"><input name="acertos"><input name="nota">
+  <input name="data"><input name="duracao"><input name="respostas"><textarea name="comprovante"></textarea>
+</form>
+
+<!-- ===== LOGIN ===== -->
+<section id="s-login" class="hidden">
+  <div class="login">
+    <div class="top">
+      <div class="wordmark">HE<i>prova</i></div>
+      <h1>Hardware Educacional — Licenciatura em Pedagogia</h1>
+    </div>
+    <div class="body">
+      <label for="in-mat">Número de matrícula</label>
+      <input id="in-mat" type="text" inputmode="numeric" autocomplete="off" placeholder="Digite sua matrícula">
+      <div id="nome-livre" class="hidden" style="margin-top:12px">
+        <label for="in-nome">Nome completo</label>
+        <input id="in-nome" type="text" autocomplete="off">
+      </div>
+      <div class="err" id="login-err"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
+        <button class="btn" id="btn-entrar">Entrar</button>
+        <button class="linkbtn" id="btn-prof">Área do professor</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CAPA ===== -->
+<section id="s-capa" class="hidden">
+  <div id="espera-fixa" class="timer hidden" style="position:fixed;top:12px;right:12px;z-index:30;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)" title="Tempo restante de leitura">Leitura: 02:00</div>
+  <div class="capa">
+    <div class="inst">
+      <img class="insthead" src="data:image/jpeg;base64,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" alt="Instituto Federal do Tocantins — Campus Porto Nacional">
+      <div class="mec">MINISTÉRIO DA EDUCAÇÃO<br><b>INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DO TOCANTINS</b><br>CAMPUS PORTO NACIONAL</div>
+      <div class="listra"><span class="v"></span><span class="r"></span></div>
+      <h1 class="avtit">AVALIAÇÃO / CAPA DE PROVA</h1>
+      <div class="campos">
+        <div><b>Disciplina:</b> Hardware Educacional</div>
+        <div><b>Curso:</b> Licenciatura em Pedagogia</div>
+        <div><b>Professor:</b> Prof. Alex Marques Gonçalves</div>
+        <div><b>Data:</b> 27 de novembro de 2026</div>
+      </div>
+      <div class="imgia"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Ilustração de tecnologia: rede de circuitos conectada a um chip de hardware">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset=".55" stop-color="#1b1a5e"/><stop offset="1" stop-color="#4b2a82"/></linearGradient>
+<linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fe0ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fe0ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a8f"/><stop offset="1" stop-color="#6f46b0"/></linearGradient>
+</defs>
+<rect width="760" height="300" rx="10" fill="url(#bg)"/>
+<circle cx="380" cy="150" r="130" fill="url(#glow)"/>
+<line x1="110" y1="70" x2="250" y2="40" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="110" y1="70" x2="250" y2="100" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="70" x2="250" y2="160" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="110" y1="70" x2="250" y2="220" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="110" y1="70" x2="250" y2="270" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="130" x2="250" y2="40" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="130" x2="250" y2="100" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="110" y1="130" x2="250" y2="160" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="130" x2="250" y2="220" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="110" y1="130" x2="250" y2="270" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="110" y1="190" x2="250" y2="40" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="190" x2="250" y2="100" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="110" y1="190" x2="250" y2="160" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="190" x2="250" y2="220" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="190" x2="250" y2="270" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="250" x2="250" y2="40" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="110" y1="250" x2="250" y2="100" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="110" y1="250" x2="250" y2="160" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="250" x2="250" y2="220" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="110" y1="250" x2="250" y2="270" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="40" x2="650" y2="70" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="40" x2="650" y2="130" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="510" y1="40" x2="650" y2="190" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="40" x2="650" y2="250" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="100" x2="650" y2="70" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="100" x2="650" y2="130" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="100" x2="650" y2="190" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="100" x2="650" y2="250" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="160" x2="650" y2="70" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="160" x2="650" y2="130" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="160" x2="650" y2="190" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="160" x2="650" y2="250" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="220" x2="650" y2="70" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="510" y1="220" x2="650" y2="130" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="220" x2="650" y2="190" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="220" x2="650" y2="250" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="270" x2="650" y2="70" stroke="url(#lg)" stroke-width="1" opacity="0.55"/><line x1="510" y1="270" x2="650" y2="130" stroke="url(#lg)" stroke-width="1" opacity="0.25"/><line x1="510" y1="270" x2="650" y2="190" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><line x1="510" y1="270" x2="650" y2="250" stroke="url(#lg)" stroke-width="1" opacity="0.4"/><path d="M250,40 C320,40 270,150 328,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M250,100 C320,100 270,150 328,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M250,160 C320,160 270,150 328,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M250,220 C320,220 270,150 328,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M250,270 C320,270 270,150 328,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M510,40 C440,40 490,150 432,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M510,100 C440,100 490,150 432,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M510,160 C440,160 490,150 432,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M510,220 C440,220 490,150 432,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/><path d="M510,270 C440,270 490,150 432,150" fill="none" stroke="#9ad7ff" stroke-width="1.2" opacity=".55"/>
+<rect x="338" y="84" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="338" y="202" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="314" y="108" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="432" y="108" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="354" y="84" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="354" y="202" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="314" y="124" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="432" y="124" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="370" y="84" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="370" y="202" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="314" y="140" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="432" y="140" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="386" y="84" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="386" y="202" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="314" y="156" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="432" y="156" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="402" y="84" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="402" y="202" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="314" y="172" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="432" y="172" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="418" y="84" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="418" y="202" width="4" height="14" rx="2" fill="#7fe0ff"/><rect x="314" y="188" width="14" height="4" rx="2" fill="#7fe0ff"/><rect x="432" y="188" width="14" height="4" rx="2" fill="#7fe0ff"/>
+<rect x="328" y="98" width="104" height="104" rx="14" fill="url(#chip)" stroke="#7fe0ff" stroke-width="2.5"/>
+<rect x="340" y="110" width="80" height="80" rx="8" fill="none" stroke="#bfeeff" stroke-width="1" opacity=".5"/>
+<text x="380" y="166" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="46" fill="#ffffff" letter-spacing="1">HE</text>
+<circle cx="110" cy="70" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="110" cy="70" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="110" cy="70" r="2.4" fill="#e9fbff"/><circle cx="110" cy="130" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="110" cy="130" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="110" cy="130" r="2.4" fill="#e9fbff"/><circle cx="110" cy="190" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="110" cy="190" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="110" cy="190" r="2.4" fill="#e9fbff"/><circle cx="110" cy="250" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="110" cy="250" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="110" cy="250" r="2.4" fill="#e9fbff"/><circle cx="250" cy="40" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="250" cy="40" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="250" cy="40" r="2.4" fill="#e9fbff"/><circle cx="250" cy="100" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="250" cy="100" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="250" cy="100" r="2.4" fill="#e9fbff"/><circle cx="250" cy="160" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="250" cy="160" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="250" cy="160" r="2.4" fill="#e9fbff"/><circle cx="250" cy="220" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="250" cy="220" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="250" cy="220" r="2.4" fill="#e9fbff"/><circle cx="250" cy="270" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="250" cy="270" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="250" cy="270" r="2.4" fill="#e9fbff"/><circle cx="510" cy="40" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="510" cy="40" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="510" cy="40" r="2.4" fill="#e9fbff"/><circle cx="510" cy="100" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="510" cy="100" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="510" cy="100" r="2.4" fill="#e9fbff"/><circle cx="510" cy="160" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="510" cy="160" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="510" cy="160" r="2.4" fill="#e9fbff"/><circle cx="510" cy="220" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="510" cy="220" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="510" cy="220" r="2.4" fill="#e9fbff"/><circle cx="510" cy="270" r="11" fill="#6fd3ff" opacity=".12"/><circle cx="510" cy="270" r="6" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="510" cy="270" r="2.4" fill="#e9fbff"/><circle cx="650" cy="70" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="650" cy="70" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="650" cy="70" r="2.4" fill="#e9fbff"/><circle cx="650" cy="130" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="650" cy="130" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="650" cy="130" r="2.4" fill="#e9fbff"/><circle cx="650" cy="190" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="650" cy="190" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="650" cy="190" r="2.4" fill="#e9fbff"/><circle cx="650" cy="250" r="12" fill="#6fd3ff" opacity=".12"/><circle cx="650" cy="250" r="7" fill="#0e1b3d" stroke="#7fe0ff" stroke-width="2"/><circle cx="650" cy="250" r="2.4" fill="#e9fbff"/>
+</svg></div>
+      <div id="capa-num" class="hidden"></div>
+    </div>
+    <div class="corpo">
+      <h3>LEIA COM ATENÇÃO AS INSTRUÇÕES ABAIXO.</h3>
+      <ol id="capa-instr"></ol>
+      <div class="ident">
+        <div><b>Estudante:</b> <span id="capa-nome"></span></div>
+        <div><b>Matrícula:</b> <span id="capa-mat"></span></div>
+      </div>
+      <div class="acoes">
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap"><button class="btn" id="btn-iniciar" style="font-size:1.1rem;padding:14px 34px">Iniciar prova</button><div class="timer" id="espera" title="Tempo restante de leitura das instruções">02:00</div></div><div id="espera-msg" class="status warn" style="margin:12px auto 0;max-width:520px"></div>
+        <div style="margin-top:10px"><button class="linkbtn" id="btn-capa-sair">Sair</button></div>
+      </div>
+    </div>
+    <div class="rodape">
+      <div><b>Instituto Federal do Tocantins — Campus Porto Nacional</b><br>Prof. Alex Marques Gonçalves</div>
+      <div style="text-align:right">Disciplina de Hardware Educacional · Licenciatura em Pedagogia.<br>Material de uso didático.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROVA ===== -->
+<section id="s-prova" class="hidden">
+  <div class="bar"><div class="in">
+    <div class="wordmark">HE<i>prova</i></div>
+    <div class="who" id="prova-who"></div>
+    <div class="prog" id="prova-prog"></div>
+    <div class="timer" id="timer">--:--:--</div>
+    <button class="btn sm" id="btn-entregar-top">Entregar</button>
+  </div></div>
+  <div class="layout">
+    <main id="prova-main"></main>
+    <aside class="nav">
+      <h4>Navegação</h4>
+      <div class="grid" id="nav-grid"></div>
+      <div class="leg"><b style="color:var(--pri)">■</b> respondida &nbsp; □ em branco</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===== RESULTADO ===== -->
+<section id="s-res" class="hidden"><div class="res" id="res-box"></div></section>
+
+<!-- ===== PROFESSOR ===== -->
+<section id="s-prof" class="hidden"><div class="prof" id="prof-box"></div></section>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   CONFIGURAÇÃO  (altere aqui o que precisar)
+   ============================================================ */
+const CFG = {
+  TITULO: "Prova — Hardware Educacional · Pedagogia",
+  DURACAO_MIN: 60,                  // tempo de prova (minutos)
+  MIN_ENTREGA_MIN: 20,              // tempo mínimo para poder entregar (minutos)
+  LEITURA_SEG: 120,                 // tempo de leitura obrigatória das instruções (segundos)
+  VALOR_TOTAL: 50,                  // valor da prova (pontos)
+  SENHA_PROF: "hardware2026ifto",    // senha do professor (desencorajamento; ver observação no README)
+  SALT: "prova-hardware-educacional-pedagogia-ifto-2026",
+  PREFIXO_LOCK: "simhe_feito_",
+  PREFIXO_PROG: "simhe_prog_",
+  CHAVE_IMPORT: "simhe_importados",
+  FORM: "resultados-hardware-educacional-pedagogia",
+  API: "/.netlify/functions/registrar"
+};
+
+/* Alunos autorizados: matrícula -> nome.  Deixe {} para pedir o nome no login. */
+const ALUNOS = {"202321850036": "Alenilda Leonel Gama", "202321850004": "Amanda Pinto da Silva Coutinho", "202321850040": "Barbarah Rayza Alves Dias", "202321850024": "Claudineide Nunes de Souza", "20212021850025": "Claudio Wenderson Silva Costa", "202411850040": "Daniela Janoario Alves", "202511850040": "Delma José da Rocha", "202321850026": "Elainy Rilson de Oliveira Souza", "202321850021": "Elisangela Fernandes Lima", "202321850015": "Giselia Heliodoro de Amorim", "202311850014": "Ingryd Lorrany Ciqueira de Sousa", "202411850030": "Joseliane Lopes Mendes", "202321850038": "Josilene Maria da Silva", "202321850030": "Julyana Silva da Conceição", "202321850037": "Layane Gomes de França", "202321850014": "Lourrane Delfino dos Santos", "202321850008": "Luane Ribeiro Pinto", "202511850041": "Lucinete Cunha de Souza Moreira", "202321850010": "Maria Luiza Aires Ferreira", "202321850001": "Michelly Hellen Resende Muniz", "202411850017": "Mutiely Kassia Rodrigues Nunes", "202321850005": "Natânia Vieira de Souza", "202321850034": "Raabe Alves dos Santos", "202311850022": "Thauanna Cristina Ferreira dos Anjos", "202321850018": "Vanessa Francisca Fernandes", "202321850022": "Vanessa Xavier da Silva", "202311850009": "Yara Aires Reis"};
+
+const EXAMES = {
+  G1:  { curso: "Sustentabilidade e Ética na Tecnologia Educacional", parte: "Parte 1" },
+  G2:  { curso: "Desafios na Implementação de Hardware nas Escolas", parte: "Parte 2" },
+  G3:  { curso: "O Futuro das Salas de Aula Digitais", parte: "Parte 3" },
+  G5:  { curso: "Barreiras à Inserção da Tecnologia no Ambiente Escolar", parte: "Parte 4" }
+};
+
+/* Questões (enunciados já com as figuras embutidas) */
+const QUESTOES = [{"exam": "G1", "orig": 0, "body": "<p>Uma escola está revisando seus projetos de uso da tecnologia e discute o conceito de sustentabilidade tecnológica no ambiente educacional.</p><p>Esse conceito consiste em</p>", "alts": ["comprar sempre os equipamentos mais modernos, pois aparelhos novos nunca geram impacto ambiental.", "considerar os impactos ambientais, sociais e econômicos da tecnologia ao longo de todo o seu percurso — da aquisição ao descarte — e não apenas sua eficiência imediata.", "eliminar o uso de tecnologias digitais na escola para reduzir o consumo de energia.", "transferir para os fabricantes toda a responsabilidade pela sustentabilidade, sem qualquer ação por parte da escola.", "priorizar exclusivamente o menor preço de aquisição, independentemente da durabilidade do equipamento."], "alts_cls": "", "fixa": false}, {"exam": "G1", "orig": 0, "body": "<p>Uma escola decide adotar práticas de Green IT (Tecnologia da Informação Verde) em seu laboratório de informática.</p><p>O conjunto de ações que reflete corretamente esse conceito é</p>", "alts": ["desligar a internet da escola para reduzir o consumo de energia, mesmo que isso interrompa as aulas.", "comprar computadores novos todos os anos, pois equipamentos recentes sempre consomem menos energia do que qualquer equipamento usado.", "adotar equipamentos mais eficientes energeticamente, prolongar sua vida útil por meio de manutenção e evitar impressões desnecessárias.", "substituir toda a infraestrutura física por aulas exclusivamente remotas, eliminando o uso de hardware na escola.", "identificar os equipamentos mais usados do laboratório pintando-os de verde, sem alterar a forma como são utilizados."], "alts_cls": "", "fixa": false}, {"exam": "G1", "orig": 0, "body": "<p>Uma escola está organizando um plano de gestão de seus equipamentos tecnológicos. Considere as situações a seguir:</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">I.</span><div class=\"txt\">um computador apresenta lentidão, mas ainda atende às necessidades básicas de uso;</div></div><div class=\"item\"><span class=\"lab\">II.</span><div class=\"txt\">um notebook foi substituído por um modelo novo, porém continua funcionando normalmente;</div></div><div class=\"item\"><span class=\"lab\">III.</span><div class=\"txt\">um monitor antigo quebrou e não tem mais conserto possível.</div></div></div><p>As ações mais adequadas, do ponto de vista da sustentabilidade tecnológica, para as situações I, II e III são, respectivamente,</p>", "alts": ["descartá-lo imediatamente no lixo comum; guardá-lo sem uso; tentar repará-lo indefinidamente.", "realizar manutenção para prolongar sua vida útil; destiná-lo a outra atividade da escola; encaminhá-lo a um ponto de coleta de resíduos eletrônicos.", "substituí-lo por um modelo novo; descartá-lo como lixo eletrônico; doá-lo sem qualquer verificação.", "ignorar o problema; repassá-lo a outra escola sem aviso; mantê-lo instalado mesmo quebrado.", "aguardar a próxima atualização orçamentária sem tomar nenhuma providência nos três casos."], "alts_cls": "", "fixa": false}, {"exam": "G1", "orig": 0, "body": "<p>Uma escola deseja publicar, em suas redes sociais, fotografias de uma atividade pedagógica que incluem imagens de estudantes menores de idade.</p><p>Considerando os princípios de proteção de dados no contexto educacional, a conduta mais adequada é</p>", "alts": ["publicar as fotos imediatamente, pois atividades escolares são sempre de interesse público e dispensam qualquer cuidado adicional.", "evitar completamente o uso de fotografias na escola, já que qualquer registro de imagem é proibido pela legislação.", "verificar as autorizações cabíveis e avaliar a real necessidade da exposição, respeitando o melhor interesse das crianças e adolescentes.", "divulgar as imagens apenas em grupos de mensagens de professores, dispensando qualquer autorização por não se tratar de uma rede social pública.", "permitir que qualquer pessoa da comunidade escolar acesse livremente todas as imagens e os dados dos estudantes, em nome da transparência."], "alts_cls": "", "fixa": false}, {"exam": "G1", "orig": 0, "body": "<p>Considere as asserções a seguir e a relação proposta entre elas.</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">I.</span><div class=\"txt\">O uso da inteligência artificial generativa na educação deve ser acompanhado de verificação crítica das informações produzidas pela ferramenta.</div></div></div><p class=\"porque\">PORQUE</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">II.</span><div class=\"txt\">Ferramentas de inteligência artificial podem gerar respostas incorretas ou enviesadas, e a decisão pedagógica final deve continuar sendo humana.</div></div></div><p>A respeito dessas asserções, assinale a opção correta.</p>", "alts": ["As asserções I e II são proposições verdadeiras, e a II é uma justificativa correta da I.", "As asserções I e II são proposições verdadeiras, mas a II não é uma justificativa correta da I.", "A asserção I é uma proposição verdadeira, e a II é uma proposição falsa.", "A asserção I é uma proposição falsa, e a II é uma proposição verdadeira.", "As asserções I e II são proposições falsas."], "alts_cls": "", "fixa": true}, {"exam": "G2", "orig": 0, "body": "<p>Muitas edificações escolares não foram projetadas para suportar a carga de diversos computadores conectados simultaneamente em um mesmo laboratório.</p><p>Quando a rede elétrica não é dimensionada para essa demanda, a consequência mais provável é</p>", "alts": ["a redução do consumo de internet, já que a eletricidade e a conectividade compartilham o mesmo cabeamento.", "o aumento da velocidade de processamento dos computadores, pois mais energia passa a circular pelo ambiente.", "oscilações de energia, sobrecargas e risco de queima dos aparelhos, podendo inviabilizar o uso seguro do laboratório.", "a melhoria automática da climatização do ambiente, decorrente do maior fluxo elétrico.", "nenhuma consequência relevante, pois os computadores modernos não dependem de instalação elétrica compatível."], "alts_cls": "", "fixa": false}, {"exam": "G2", "orig": 0, "body": "<p>O quadro a seguir reúne situações de obsolescência tecnológica registradas em uma escola.</p><table class=\"tb\"><tr><th>Equipamento</th><th>Situação registrada</th></tr><tr><td>Celular antigo (micro-USB)</td><td>Tornou-se obsoleto após a mudança do mercado para o conector USB-C, dificultando a reposição de peças.</td></tr><tr><td>Notebook com Windows 7</td><td>A fabricante do sistema operacional encerrou o suporte e as atualizações; sem elas, recursos como câmera e plataformas de videochamada deixaram de funcionar.</td></tr><tr><td>Tablet</td><td>Possui pouca memória disponível e a bateria perde desempenho após longo tempo no modo restrito de uso escolar.</td></tr><tr><td>Lousa digital</td><td>O software exige licença anual, e a falta de manutenção desregula o toque do equipamento.</td></tr></table><p>Com base no quadro, o equipamento que se tornou obsoleto principalmente pela falta de atualização e suporte do sistema operacional, prejudicando o uso de ferramentas de ensino remoto, foi</p>", "alts": ["o celular antigo (micro-USB).", "o notebook com Windows 7.", "o tablet.", "a lousa digital.", "nenhum dos equipamentos listados, pois todos se tornaram obsoletos apenas por motivos de hardware."], "alts_cls": "", "fixa": false}, {"exam": "G2", "orig": 0, "body": "<p>Uma escola enfrenta diferentes desafios relacionados à implementação de hardware. Considere as situações a seguir:</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">I.</span><div class=\"txt\">internet lenta e cobertura Wi-Fi insuficiente, que interrompem pesquisas e atividades em plataformas educacionais;</div></div><div class=\"item\"><span class=\"lab\">II.</span><div class=\"txt\">ausência de armários, trancas e controle de acesso ao laboratório de informática;</div></div><div class=\"item\"><span class=\"lab\">III.</span><div class=\"txt\">falta de uma rotina definida para verificação de cabos, limpeza e atualização dos equipamentos.</div></div></div><p>As medidas mais adequadas para enfrentar as situações I, II e III são, respectivamente,</p>", "alts": ["planejar a capacidade da rede e contar com suporte técnico; reduzir o número de alunos na escola; aguardar a quebra do equipamento para agir.", "verificar a qualidade do sinal e planejar a capacidade da rede; reforçar a segurança patrimonial do ambiente; estabelecer uma rotina de manutenção preventiva.", "aumentar o número de dispositivos conectados simultaneamente; eliminar qualquer regra de acesso ao laboratório; substituir todos os equipamentos imediatamente.", "interromper o uso da internet na escola; deixar os equipamentos sem qualquer supervisão; realizar apenas manutenção corretiva.", "comprar mais tomadas sem verificar a instalação elétrica; retirar os armários existentes; confiar apenas na garantia do fabricante."], "alts_cls": "", "fixa": false}, {"exam": "G2", "orig": 0, "body": "<p>Em um laboratório escolar, a equipe técnica realiza periodicamente limpeza, inspeção de cabos e verificação do funcionamento dos computadores, mesmo quando nenhum problema foi relatado pelos usuários.</p><p>Essa prática corresponde a</p>", "alts": ["manutenção corretiva, pois corrige falhas que já foram identificadas pelos usuários.", "obsolescência programada, pois antecipa a substituição dos equipamentos.", "manutenção preventiva, que busca identificar problemas antes que provoquem falhas maiores.", "logística reversa, relacionada ao descarte adequado dos equipamentos.", "Green IT, relacionada exclusivamente à redução do consumo de energia."], "alts_cls": "", "fixa": false}, {"exam": "G2", "orig": 0, "body": "<p>A ausência de políticas de financiamento contínuo para a tecnologia educacional pode comprometer a sustentabilidade dos investimentos realizados pelas escolas públicas.</p><p>Nesse cenário, é comum que</p>", "alts": ["as verbas para renovação, manutenção e capacitação estejam sempre garantidas a longo prazo pelo governo.", "os equipamentos sejam recebidos em um único momento específico, sem recursos garantidos para manutenção, conexão à internet e capacitação dos profissionais.", "a dependência de repasses governamentais diminua, pois as escolas passam a gerar sua própria receita.", "o planejamento financeiro se torne desnecessário, já que os equipamentos tecnológicos não exigem atualização.", "a vida útil dos equipamentos aumente automaticamente, independentemente de qualquer investimento posterior."], "alts_cls": "", "fixa": false}, {"exam": "G3", "orig": 0, "body": "<p>Em uma aula de Ciências sobre plantas, o professor apresenta o conteúdo presencialmente, disponibiliza um vídeo educativo em um ambiente virtual e, depois, propõe uma atividade prática na escola, permitindo que os alunos retomem os materiais sempre que precisarem.</p><p>Essa descrição exemplifica</p>", "alts": ["uma plataforma de gestão da aprendizagem (LMS) isolada, sem qualquer relação com o ensino presencial.", "um ambiente híbrido e flexível, que integra atividades presenciais e virtuais para ampliar as oportunidades de aprendizagem.", "a substituição total das aulas presenciais por atividades on-line, dispensando o contato em sala de aula.", "a aprendizagem baseada em projetos, pois os alunos desenvolvem um produto final interdisciplinar.", "a cibercultura, pois utiliza redes sociais como principal meio de comunicação."], "alts_cls": "", "fixa": false}, {"exam": "G3", "orig": 0, "body": "<p>Considere as seguintes descrições de plataformas de gestão da aprendizagem (LMS):</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">I.</span><div class=\"txt\">permite organizar cursos, disponibilizar materiais, propor atividades e promover interações entre professores e estudantes;</div></div><div class=\"item\"><span class=\"lab\">II.</span><div class=\"txt\">auxilia na distribuição de tarefas, no compartilhamento de documentos e materiais e na comunicação entre professores e alunos;</div></div><div class=\"item\"><span class=\"lab\">III.</span><div class=\"txt\">oferece recursos para organizar disciplinas, disponibilizar conteúdos, desenvolver atividades e acompanhar a aprendizagem.</div></div></div><p>As plataformas descritas em I, II e III são, respectivamente,</p>", "alts": ["Moodle, Google Classroom e Canvas.", "Canvas, Moodle e Google Classroom.", "Google Classroom, Canvas e Moodle.", "Moodle, Canvas e Google Classroom.", "Canvas, Google Classroom e Moodle."], "alts_cls": "", "fixa": false}, {"exam": "G3", "orig": 0, "body": "<p>A Aprendizagem Baseada em Projetos (ABP), quando associada a ferramentas digitais, permite que os estudantes elaborem apresentações, produzam vídeos e organizem pesquisas de forma colaborativa.</p><p>Para que essa metodologia alcance seus objetivos pedagógicos, é fundamental que o professor</p>", "alts": ["entregue previamente todas as respostas prontas, evitando que os estudantes precisem investigar o tema.", "acompanhe as etapas do trabalho, oriente as pesquisas e organize a divisão das tarefas entre os integrantes.", "evite qualquer intervenção, deixando que os estudantes resolvam sozinhos todos os aspectos do projeto.", "restrinja o uso de ferramentas digitais, privilegiando exclusivamente o registro em papel.", "avalie apenas o produto final apresentado, sem considerar o processo de investigação e colaboração entre os estudantes."], "alts_cls": "", "fixa": false}, {"exam": "G3", "orig": 0, "body": "<p>Sobre o uso de redes sociais, como TikTok e YouTube, e de fóruns virtuais como espaços de aprendizagem, é correto afirmar que eles</p>", "alts": ["têm todo o seu conteúdo automaticamente confiável, o que dispensa qualquer verificação por parte dos estudantes.", "devem substituir integralmente os livros e os professores no processo de ensino.", "podem ampliar o acesso ao conhecimento e a troca de experiências, desde que utilizados de forma consciente, crítica e orientada pelo professor.", "devem ser proibidos nas escolas, pois não desempenham nenhuma função pedagógica.", "produzem, nos vídeos curtos, explicações sempre mais completas do que as apresentadas em vídeos longos."], "alts_cls": "", "fixa": false}, {"exam": "G3", "orig": 0, "body": "<p>No contexto do ensino digital, discute-se a mudança do papel do professor, que deixa de atuar apenas como transmissor de conteúdos e passa a atuar como mediador do conhecimento.</p><p>Essa mudança significa que o professor</p>", "alts": ["deixa de explicar, ensinar e orientar os estudantes, pois as plataformas digitais assumem integralmente essa função.", "se torna dispensável, já que a tecnologia substitui a dimensão humana da educação, como o acolhimento e o diálogo.", "continua selecionando materiais, organizando atividades e esclarecendo dúvidas, mas passa também a incentivar a investigação, a participação e a autonomia dos estudantes.", "tem seu papel reduzido ao domínio técnico dos equipamentos e das plataformas digitais utilizadas na escola.", "deixa de considerar as diferentes experiências e ritmos de aprendizagem dos estudantes, já que a mediação do conhecimento elimina essa necessidade."], "alts_cls": "", "fixa": false}, {"exam": "G5", "orig": 0, "body": "<p>Um professor relata sentir insegurança e medo de utilizar plataformas digitais em sala de aula, por acreditar que não conseguirá dominar as ferramentas diante dos estudantes.</p><p>Essa situação exemplifica o conceito de</p>", "alts": ["Green IT, relacionado aos impactos ambientais da tecnologia.", "tecnofobia, associada ao medo e à insegurança diante dos recursos tecnológicos.", "obsolescência tecnológica, relacionada ao envelhecimento dos equipamentos.", "desigualdade digital, relacionada às diferenças de acesso à internet.", "logística reversa, relacionada ao descarte de equipamentos eletrônicos."], "alts_cls": "", "fixa": false}, {"exam": "G5", "orig": 0, "body": "<p>Considere as asserções a seguir e a relação proposta entre elas.</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">I.</span><div class=\"txt\">A desigualdade digital compromete a efetividade das práticas pedagógicas que dependem de recursos tecnológicos.</div></div></div><p class=\"porque\">PORQUE</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">II.</span><div class=\"txt\">Mesmo quando os professores estão preparados para utilizar as tecnologias, a falta de acesso dos estudantes aos equipamentos e à internet pode prejudicar sua participação nas atividades digitais.</div></div></div><p>A respeito dessas asserções, assinale a opção correta.</p>", "alts": ["As asserções I e II são proposições verdadeiras, e a II é uma justificativa correta da I.", "As asserções I e II são proposições verdadeiras, mas a II não é uma justificativa correta da I.", "A asserção I é uma proposição verdadeira, e a II é uma proposição falsa.", "A asserção I é uma proposição falsa, e a II é uma proposição verdadeira.", "As asserções I e II são proposições falsas."], "alts_cls": "", "fixa": true}, {"exam": "G5", "orig": 0, "body": "<p>A Lei nº 15.100/2025 estabelece regras para a utilização de aparelhos eletrônicos pessoais por estudantes nas escolas de educação básica.</p><p>De acordo com essa legislação,</p>", "alts": ["o uso de celulares é proibido de forma absoluta, sem qualquer exceção, em qualquer momento dentro da escola.", "o uso é restrito durante aulas, recreios e intervalos, mas há exceções para fins pedagógicos, acessibilidade, inclusão e condições de saúde dos estudantes.", "a legislação permite o uso irrestrito de celulares durante as aulas, desde que o professor autorize verbalmente.", "a lei trata exclusivamente do descarte de equipamentos eletrônicos obsoletos nas escolas públicas.", "a legislação é aplicável apenas a instituições privadas de ensino, não alcançando as escolas públicas."], "alts_cls": "", "fixa": false}, {"exam": "G5", "orig": 0, "body": "<p>O quadro a seguir relaciona barreiras à inserção da tecnologia no ambiente escolar e estratégias de superação discutidas em um grupo de estudo.</p><table class=\"tb\"><tr><th>Barreira identificada</th><th>Estratégia de superação</th></tr><tr><td>Resistência de alguns educadores às mudanças</td><td>Formação continuada e acompanhamento pedagógico, respeitando o ritmo de cada professor.</td></tr><tr><td>Falta de equipamentos e de acesso à internet de qualidade</td><td>Investimento em infraestrutura: computadores, laboratórios e conectividade.</td></tr><tr><td>Ausência de regras para o uso responsável dos recursos digitais</td><td>Estabelecimento de normas sobre segurança, respeito e privacidade no ambiente digital.</td></tr></table><p>Considerando o quadro, a estratégia apontada como mais adequada para enfrentar a resistência de alguns educadores às mudanças tecnológicas é</p>", "alts": ["investir exclusivamente em infraestrutura, sem qualquer ação voltada à formação dos professores.", "oferecer formação continuada e acompanhamento pedagógico, permitindo que os professores aprendam a utilizar as tecnologias gradualmente.", "substituir os professores resistentes por profissionais recém-formados em tecnologia.", "proibir o uso de qualquer tecnologia até que todos os professores se sintam confortáveis espontaneamente.", "aguardar que a resistência desapareça naturalmente com o tempo, sem nenhuma intervenção pedagógica."], "alts_cls": "", "fixa": false}, {"exam": "G5", "orig": 0, "body": "<p>Considere as barreiras à inserção da tecnologia no ambiente escolar descritas a seguir:</p><div class=\"itens\"><div class=\"item\"><span class=\"lab\">I.</span><div class=\"txt\">muitas instituições não possuem computadores suficientes, laboratórios de informática ou conexão de internet de qualidade, e a ausência de políticas de financiamento contínuo compromete a renovação dos equipamentos;</div></div><div class=\"item\"><span class=\"lab\">II.</span><div class=\"txt\">professores apresentam dificuldades para selecionar ferramentas e planejar atividades digitais quando não recebem orientação adequada sobre seu uso pedagógico;</div></div><div class=\"item\"><span class=\"lab\">III.</span><div class=\"txt\">escolas públicas e privadas, regiões urbanas e rurais e estudantes de diferentes condições socioeconômicas têm acesso desigual a dispositivos e à internet.</div></div></div><p>As barreiras descritas em I, II e III correspondem, respectivamente, a</p>", "alts": ["formação docente; desigualdade digital; custos dos equipamentos e políticas públicas.", "custos dos equipamentos e políticas públicas; formação docente; desigualdade digital.", "desigualdade digital; custos dos equipamentos e políticas públicas; formação docente.", "formação docente; custos dos equipamentos e políticas públicas; desigualdade digital.", "desigualdade digital; formação docente; custos dos equipamentos e políticas públicas."], "alts_cls": "", "fixa": false}];
+
+/* Gabarito oficial (0=A ... 4=E) */
+const GABARITO = [1, 2, 1, 2, 0, 2, 1, 1, 2, 1, 1, 0, 1, 2, 2, 1, 0, 1, 1, 1];
+
+const TOTAL = QUESTOES.length;
+const VALOR_Q = CFG.VALOR_TOTAL / TOTAL;
+const LETRAS = "ABCDE";
+
+/* ============================================================
+   UTILITÁRIOS
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Number(n).toFixed(2).replace(".", ",");
+const pad = (n) => String(n).padStart(2, "0");
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+const jget = (k, d) => { try { const v = lsGet(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const soDigitos = (s) => String(s || "").replace(/\D+/g, "");
+const dataBR = (iso) => { try { return new Date(iso).toLocaleString("pt-BR"); } catch (e) { return iso || ""; } };
+const durBR = (s) => { s = Math.max(0, Math.round(s || 0)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60); };
+
+function show(id) {
+  ["s-login", "s-capa", "s-prova", "s-res", "s-prof"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+  window.scrollTo(0, 0);
+}
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), ms || 3500);
+}
+function modal(html, onMount) {
+  const root = $("modal-root");
+  root.innerHTML = '<div class="modal"><div class="box">' + html + "</div></div>";
+  if (onMount) onMount(root);
+  return { close: () => { root.innerHTML = ""; } };
+}
+function perguntaSenha(titulo, texto) {
+  return new Promise((resolve) => {
+    const m = modal(
+      "<h3>" + esc(titulo) + "</h3><p>" + texto + '</p><input type="password" id="m-senha" placeholder="Senha do professor" autocomplete="off"><div class="err" id="m-err"></div><div class="row"><button class="btn sec" id="m-cancel">Cancelar</button><button class="btn" id="m-ok">Confirmar</button></div>',
+      (r) => {
+        const inp = r.querySelector("#m-senha");
+        inp.focus();
+        const ok = () => { const v = inp.value; m.close(); resolve(v); };
+        r.querySelector("#m-ok").onclick = ok;
+        r.querySelector("#m-cancel").onclick = () => { m.close(); resolve(null); };
+        inp.onkeydown = (e) => { if (e.key === "Enter") ok(); };
+      });
+  });
+}
+function confirmar(titulo, html, textoOk, perigo) {
+  return new Promise((resolve) => {
+    const m = modal("<h3>" + esc(titulo) + "</h3><p>" + html + '</p><div class="row"><button class="btn sec" id="m-cancel">Cancelar</button><button class="btn ' + (perigo ? "danger" : "") + '" id="m-ok">' + esc(textoOk || "Confirmar") + "</button></div>", (r) => {
+      r.querySelector("#m-ok").onclick = () => { m.close(); resolve(true); };
+      r.querySelector("#m-cancel").onclick = () => { m.close(); resolve(false); };
+    });
+  });
+}
+
+/* ---- comprovante (código que o aluno pode enviar ao professor) ---- */
+function checksum(s) {
+  let h = 5381; const t = s + CFG.SALT;
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36).toUpperCase();
+}
+function gerarComprovante(rec) {
+  const p = { m: rec.matricula, n: rec.nome, a: rec.acertos, p: rec.nota, r: rec.respostas, t: rec.duracaoSeg, d: rec.data };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/=+$/, "");
+  return "SIMIA-" + b64 + "-" + checksum(b64);
+}
+function lerComprovante(cod) {
+  cod = String(cod || "").trim();
+  const m = cod.match(/^SIMIA-([A-Za-z0-9+/]+)-([0-9A-Z]+)$/);
+  if (!m) return { erro: "Formato de comprovante inválido." };
+  if (checksum(m[1]) !== m[2]) return { erro: "Comprovante adulterado ou incompleto (verificação falhou)." };
+  try {
+    const p = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    const calc = corrigir(p.r);
+    return { rec: { matricula: String(p.m), nome: p.n, acertos: calc.acertos, total: TOTAL, nota: calc.nota, respostas: p.r, duracaoSeg: p.t, data: p.d, origem: "importado" } };
+  } catch (e) { return { erro: "Não foi possível ler o comprovante." }; }
+}
+
+/* ---- correção ---- */
+function corrigir(respStr) {
+  let acertos = 0;
+  for (let i = 0; i < TOTAL; i++) if (respStr[i] === LETRAS[GABARITO[i]]) acertos++;
+  return { acertos, nota: Math.round(acertos * VALOR_Q * 100) / 100 };
+}
+
+/* ============================================================
+   ESTADO DO ALUNO
+   ============================================================ */
+let estado = null;     // { matricula, nome, inicio, fim, resp:[...] }
+let tickId = null;
+let finalizando = false;
+
+function salvarProgresso() { if (estado) lsSet(CFG.PREFIXO_PROG + estado.matricula, JSON.stringify(estado)); }
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+const temRoster = Object.keys(ALUNOS).length > 0;
+
+function telaLogin() {
+  estado = null; finalizando = false;
+  clearInterval(tickId);
+  $("nome-livre").classList.toggle("hidden", temRoster);
+  $("login-err").textContent = "";
+  $("in-mat").value = "";
+  show("s-login");
+}
+
+async function servidorStatus(m) {
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(CFG.API + "?matricula=" + encodeURIComponent(m), { signal: ctl.signal });
+    clearTimeout(to);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+
+async function entrar() {
+  const m = soDigitos($("in-mat").value);
+  const err = $("login-err"); err.textContent = "";
+  if (!m) { err.textContent = "Informe sua matrícula."; return; }
+  let nome;
+  if (temRoster) {
+    nome = ALUNOS[m];
+    if (!nome) { err.textContent = "Matrícula não encontrada. Confira os números digitados."; return; }
+  } else {
+    nome = $("in-nome").value.trim();
+    if (nome.length < 5) { err.textContent = "Informe seu nome completo."; return; }
+  }
+  $("btn-entrar").disabled = true;
+  try {
+    const feito = jget(CFG.PREFIXO_LOCK + m, null);
+    if (feito) { telaJaFeita(m, nome, feito, "local"); return; }
+    const st = await servidorStatus(m);
+    if (st && st.existe) { telaJaFeita(m, nome, null, "servidor", st.data); return; }
+    const prog = jget(CFG.PREFIXO_PROG + m, null);
+    if (prog && prog.fim) { estado = prog; estado.nome = nome; }
+    else estado = { matricula: m, nome, inicio: null, fim: null, resp: new Array(TOTAL).fill(-1) };
+    telaCapa();
+  } finally { $("btn-entrar").disabled = false; }
+}
+
+/* ---- já realizada ---- */
+function telaJaFeita(m, nome, rec, origem, dataSrv) {
+  const box = $("res-box");
+  let corpo = "";
+  if (rec) {
+    corpo = '<p>Esta matrícula já concluiu a prova em <b>' + esc(dataBR(rec.data)) + '</b>.</p><div class="nota">' + fmt(rec.nota) + ' <small>/ ' + fmt(CFG.VALOR_TOTAL) + ' pontos</small></div><p>' + rec.acertos + ' acertos em ' + TOTAL + ' questões.</p>';
+  } else {
+    corpo = '<p>Já existe uma prova registrada no servidor para esta matrícula' + (dataSrv ? ' (em <b>' + esc(dataBR(dataSrv)) + '</b>)' : '') + '. Só é permitida uma tentativa e a primeira nota registrada é a que vale.</p>';
+  }
+  box.innerHTML = '<h1>Prova já realizada</h1><p><b>' + esc(nome) + '</b> — matrícula ' + esc(m) + '</p>' + corpo +
+    '<div class="status warn">Se o professor autorizou uma nova tentativa, use o botão abaixo e informe a senha dele.</div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sec" id="b-voltar">Voltar</button><button class="btn" id="b-refazer">Preciso refazer (autorização do professor)</button></div>';
+  $("b-voltar").onclick = telaLogin;
+  $("b-refazer").onclick = () => refazer(m);
+  show("s-res");
+}
+
+async function refazer(m) {
+  const senha = await perguntaSenha("Autorização do professor", "Peça ao professor para digitar a senha. A nota registrada para esta matrícula será apagada e uma nova tentativa será liberada.");
+  if (senha === null) return;
+  let ok = false, msg = "";
+  try {
+    const r = await fetch(CFG.API + "?senha=" + encodeURIComponent(senha) + "&matricula=" + encodeURIComponent(m), { method: "DELETE" });
+    if (r.status === 401) { msg = "Senha incorreta."; }
+    else if (r.ok) ok = true;
+    else { ok = senha === CFG.SENHA_PROF; if (!ok) msg = "Senha incorreta."; }
+  } catch (e) {
+    ok = senha === CFG.SENHA_PROF;               // sem servidor: valida localmente
+    if (!ok) msg = "Senha incorreta.";
+  }
+  if (!ok) { toast(msg || "Não foi possível liberar."); return; }
+  lsDel(CFG.PREFIXO_LOCK + m); lsDel(CFG.PREFIXO_PROG + m);
+  toast("Nova tentativa liberada. Faça login novamente.");
+  telaLogin();
+}
+
+/* ============================================================
+   CAPA
+   ============================================================ */
+function telaCapa() {
+  const cont = {};
+  QUESTOES.forEach((q) => { cont[q.exam] = (cont[q.exam] || 0) + 1; });
+  $("capa-num").innerHTML = TOTAL + "<small>questões</small>";
+  const linhas = Object.keys(EXAMES).filter((k) => cont[k]).map((k) => {
+    const e = EXAMES[k];
+    return '<tr><td class="l">' + e.parte + '</td><td class="l">' + esc(e.curso) + "</td><td>" + cont[k] + "</td><td>" + fmt(cont[k] * VALOR_Q) + "</td></tr>";
+  }).join("");
+  const instr = [
+    "Verifique se o seu nome e a sua matrícula, apresentados abaixo, estão corretos. Em caso de erro, avise o professor antes de iniciar. O botão “Iniciar prova” é liberado depois de <b>" + Math.round(CFG.LEITURA_SEG / 60) + " minutos</b> de leitura destas instruções.",
+    "Esta prova contém <b>" + TOTAL + " questões objetivas de múltipla escolha</b>, elaboradas a partir do material da disciplina, distribuídas assim:" +
+      '<table><tr><th>Parte</th><th>Conteúdo</th><th>Número de questões</th><th>Valor (pontos)</th></tr>' + linhas +
+      '<tr><td class="l"><b>Total</b></td><td>—</td><td><b>' + TOTAL + "</b></td><td><b>" + fmt(CFG.VALOR_TOTAL) + "</b></td></tr></table>",
+    "Cada questão tem <b>uma única alternativa correta</b> (A, B, C, D ou E). Cada questão vale " + fmt(VALOR_Q) + " ponto(s). Questões em branco ou com mais de uma marcação não pontuam; não há desconto por erro.",
+    "A ordem das questões e das alternativas é sorteada e <b>diferente para cada aluno</b>; confira sempre a letra mostrada na sua tela.",
+    "Você tem <b>" + CFG.DURACAO_MIN + " minutos</b> (" + Math.floor(CFG.DURACAO_MIN / 60) + " h" + (CFG.DURACAO_MIN % 60 ? " " + (CFG.DURACAO_MIN % 60) + " min" : "") + ") para responder. O cronômetro inicia ao clicar em “Iniciar prova” e <b>não para</b> se você fechar a página; ao zerar, a prova é entregue automaticamente.",
+    "<b>Tempo mínimo de prova: " + CFG.MIN_ENTREGA_MIN + " minutos.</b> Não é possível entregar a prova antes disso; o botão “Entregar” é liberado após esse tempo, mesmo que todas as questões já tenham sido respondidas.",
+    "Suas respostas são salvas neste navegador a cada marcação. Se a página for fechada ou recarregada, entre novamente com a mesma matrícula e continue do ponto em que parou, usando o mesmo dispositivo.",
+    "Só é permitida <b>uma tentativa</b>. A primeira nota registrada é a que vale e não pode ser alterada por uma nova tentativa. Uma nova tentativa só é liberada com a senha do professor.",
+    "Realize a prova de forma individual e sem consulta. Use papel de rascunho, se necessário.",
+    "Depois do tempo mínimo, para encerrar clique em <b>Entregar</b>. Você verá sua nota e um comprovante (código) que pode ser enviado ao professor."
+  ];
+  $("capa-instr").innerHTML = instr.map((t) => "<li>" + t + "</li>").join("");
+  $("capa-nome").textContent = estado.nome;
+  $("capa-mat").textContent = estado.matricula;
+  const emAndamento = estado.fim && estado.fim > Date.now();
+  $("btn-iniciar").textContent = emAndamento ? "Continuar prova" : "Iniciar prova";
+  show("s-capa");
+  iniciarLeitura(emAndamento);
+}
+
+let leituraId = null;
+function iniciarLeitura(pular) {
+  clearInterval(leituraId);
+  const btn = $("btn-iniciar"), tm = $("espera"), msg = $("espera-msg"), fx = $("espera-fixa");
+  if (pular) { btn.disabled = false; tm.classList.add("hidden"); msg.classList.add("hidden"); fx.classList.add("hidden"); return; }
+  const fim = Date.now() + CFG.LEITURA_SEG * 1000;
+  btn.disabled = true; tm.classList.remove("hidden"); msg.classList.remove("hidden"); fx.classList.remove("hidden");
+  const f = () => {
+    const r = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+    tm.textContent = pad(Math.floor(r / 60)) + ":" + pad(r % 60);
+    fx.textContent = "Leitura: " + tm.textContent;
+    msg.textContent = r > 0 ? "Leia com atenção as instruções. A prova será liberada em " + tm.textContent + "." : "";
+    if (r <= 0) { clearInterval(leituraId); btn.disabled = false; tm.classList.add("hidden"); msg.classList.add("hidden"); fx.classList.add("hidden"); toast("Prova liberada. Boa prova!"); }
+  };
+  f(); leituraId = setInterval(f, 500);
+}
+
+function iniciar() {
+  if ($("btn-iniciar").disabled) return;
+  clearInterval(leituraId); $("espera-fixa").classList.add("hidden");
+  if (!estado.fim) {
+    estado.inicio = Date.now();
+    estado.fim = estado.inicio + CFG.DURACAO_MIN * 60000;
+  }
+  salvarProgresso();
+  telaProva();
+}
+
+/* ============================================================
+   PROVA
+   ============================================================ */
+/* Ordem aleatória por aluno: sorteio determinístico a partir da matrícula (mesma ordem ao recarregar).
+   As respostas são guardadas SEMPRE pelo índice original da questão e da alternativa; por isso o gabarito é o mesmo para todos. */
+function semente(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
+function prng(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function embaralhar(arr, rnd) { const a = arr.slice(); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(rnd() * (k + 1)); const t = a[k]; a[k] = a[r]; a[r] = t; } return a; }
+const ORDENS = {};
+function ordemDe(m) {
+  m = String(m);
+  if (!ORDENS[m]) {
+    const rnd = prng(semente(CFG.SALT + "|" + m));
+    const q = embaralhar(QUESTOES.map((x, i) => i), rnd);
+    const alts = QUESTOES.map((x) => x.fixa ? x.alts.map((a, j) => j) : embaralhar(x.alts.map((a, j) => j), rnd));
+    ORDENS[m] = { q: q, alts: alts };
+  }
+  return ORDENS[m];
+}
+
+function htmlQuestao(q, i, pos) {
+  const ord = ordemDe(estado.matricula).alts[i];
+  const alts = ord.map((j, p) =>
+    '<label class="alt" data-q="' + i + '" data-j="' + j + '"><input type="radio" name="q' + i + '" value="' + j + '"><span class="bul">' + LETRAS[p] + '</span><div class="atxt">' + q.alts[j] + "</div></label>").join("");
+  return '<article class="q" id="q' + i + '"><div class="qhead"><span class="t">QUESTÃO ' + pad(pos + 1) + '</span><span class="qbar"></span></div>' +
+    '<div class="enun">' + q.body + '</div><div class="alts ' + (q.alts_cls || "") + '">' + alts + '</div>' +
+    '<div class="qfoot"><span>Assinale uma alternativa.</span><button class="limpar" data-limpar="' + i + '">limpar resposta</button></div></article>';
+}
+
+function telaProva() {
+  finalizando = false;
+  let html = "";
+  ordemDe(estado.matricula).q.forEach((i, pos) => { html += htmlQuestao(QUESTOES[i], i, pos); });
+  html += '<div class="entrega"><p><b>Terminou?</b> Revise as questões em branco na navegação e entregue a prova (tempo mínimo de prova: ' + CFG.MIN_ENTREGA_MIN + ' minutos).</p><button class="btn" id="btn-entregar" style="font-size:1.05rem;padding:13px 32px">Entregar prova</button></div>';
+  const main = $("prova-main"); main.innerHTML = html;
+  main.onchange = (ev) => {
+    const t = ev.target;
+    if (t && t.type === "radio") { marcar(parseInt(t.name.slice(1), 10), parseInt(t.value, 10)); }
+  };
+  main.onclick = (ev) => {
+    const b = ev.target.closest("[data-limpar]");
+    if (b) { marcar(parseInt(b.dataset.limpar, 10), -1); }
+  };
+  $("btn-entregar").onclick = pedirEntrega;
+  $("btn-entregar-top").onclick = pedirEntrega;
+  $("nav-grid").innerHTML = ordemDe(estado.matricula).q.map((i, pos) => '<button data-n="' + i + '">' + (pos + 1) + "</button>").join("");
+  $("nav-grid").onclick = (ev) => { const b = ev.target.closest("[data-n]"); if (b) $("q" + b.dataset.n).scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("prova-who").textContent = estado.nome + " · matrícula " + estado.matricula;
+  estado.resp.forEach((v, i) => { if (v >= 0) pintar(i); });
+  atualizarProgresso();
+  show("s-prova");
+  clearInterval(tickId); tick(); tickId = setInterval(tick, 1000);
+}
+
+function pintar(i) {
+  const v = estado.resp[i];
+  document.querySelectorAll('#q' + i + " .alt").forEach((l) => {
+    const sel = parseInt(l.dataset.j, 10) === v;
+    l.classList.toggle("sel", sel);
+    l.querySelector("input").checked = sel;
+  });
+}
+function marcar(i, j) {
+  estado.resp[i] = j; pintar(i); salvarProgresso(); atualizarProgresso();
+}
+function atualizarProgresso() {
+  const n = estado.resp.filter((v) => v >= 0).length;
+  $("prova-prog").textContent = n + " / " + TOTAL + " respondidas";
+  document.querySelectorAll("#nav-grid button").forEach((b) => b.classList.toggle("on", estado.resp[parseInt(b.dataset.n, 10)] >= 0));
+}
+
+let avisos = {};
+function tick() {
+  if (!estado || finalizando) return;
+  const resta = Math.max(0, Math.round((estado.fim - Date.now()) / 1000));
+  const t = $("timer");
+  t.textContent = durBR(resta);
+  atualizarBotoesEntrega();
+  t.classList.toggle("low", resta <= 600);
+  [1800, 600, 300].forEach((lim) => {
+    if (resta <= lim && resta > lim - 3 && !avisos[lim]) { avisos[lim] = 1; toast("Atenção: restam " + Math.round(lim / 60) + " minutos.", 5000); }
+  });
+  if (resta <= 0) finalizar(true);
+}
+
+function faltaParaEntregar() {
+  return Math.max(0, Math.ceil((estado.inicio + CFG.MIN_ENTREGA_MIN * 60000 - Date.now()) / 1000));
+}
+function atualizarBotoesEntrega() {
+  const f = faltaParaEntregar();
+  const txt = f > 0 ? "Entregar (libera em " + pad(Math.floor(f / 60)) + ":" + pad(f % 60) + ")" : "Entregar";
+  const b1 = $("btn-entregar"), b2 = $("btn-entregar-top");
+  if (b1) { b1.disabled = f > 0; b1.textContent = f > 0 ? txt : "Entregar prova"; }
+  if (b2) { b2.disabled = f > 0; b2.textContent = txt; b2.title = f > 0 ? "Tempo mínimo de prova: " + CFG.MIN_ENTREGA_MIN + " minutos" : ""; }
+}
+
+async function pedirEntrega() {
+  if (faltaParaEntregar() > 0) { toast("A prova só pode ser entregue após " + CFG.MIN_ENTREGA_MIN + " minutos de prova.", 4000); return; }
+  const brancas = estado.resp.filter((v) => v < 0).length;
+  const ok = await confirmar("Entregar a prova?",
+    brancas ? "Você ainda tem <b>" + brancas + " questão(ões) em branco</b>. Depois de entregar, não será possível alterar." : "Todas as questões foram respondidas. Depois de entregar, não será possível alterar.",
+    "Entregar agora");
+  if (ok) finalizar(false);
+}
+
+/* ============================================================
+   FINALIZAÇÃO E RESULTADO
+   ============================================================ */
+async function finalizar(auto) {
+  if (finalizando) return;
+  finalizando = true; clearInterval(tickId);
+  $("modal-root").innerHTML = "";
+  const respStr = estado.resp.map((v) => (v >= 0 ? LETRAS[v] : "-")).join("");
+  const c = corrigir(respStr);
+  const agora = Date.now();
+  const rec = {
+    matricula: estado.matricula, nome: estado.nome, acertos: c.acertos, total: TOTAL, nota: c.nota,
+    respostas: respStr, data: new Date(agora).toISOString(),
+    duracaoSeg: Math.min(CFG.DURACAO_MIN * 60, Math.round((agora - estado.inicio) / 1000)), auto: !!auto
+  };
+  lsSet(CFG.PREFIXO_LOCK + rec.matricula, JSON.stringify(rec));
+  lsDel(CFG.PREFIXO_PROG + rec.matricula);
+  rec.comprovante = gerarComprovante(rec);
+  telaResultado(rec, auto);
+  enviarFormulario(rec);
+  const r = await registrarNoServidor(rec);
+  atualizarStatusServidor(r);
+}
+
+function telaResultado(rec, auto) {
+  const cont = {};
+  QUESTOES.forEach((q, i) => {
+    const o = cont[q.exam] || (cont[q.exam] = { n: 0, ok: 0 });
+    o.n++; if (rec.respostas[i] === LETRAS[GABARITO[i]]) o.ok++;
+  });
+  const partes = Object.keys(EXAMES).filter((k) => cont[k]).map((k) => '<tr><td>' + EXAMES[k].parte + " — " + esc(EXAMES[k].curso) + "</td><td>" + cont[k].ok + " / " + cont[k].n + "</td></tr>").join("");
+  const chips = ordemDe(rec.matricula).q.map((i, pos) => {
+    const r = rec.respostas[i]; const cls = r === "-" ? "b" : (r === LETRAS[GABARITO[i]] ? "c" : "e");
+    return '<div class="chip ' + cls + '" title="Questão ' + (pos + 1) + '">' + (pos + 1) + "</div>";
+  }).join("");
+  $("res-box").innerHTML =
+    "<h1>Prova entregue" + (auto ? " (tempo esgotado)" : "") + "</h1><p><b>" + esc(rec.nome) + "</b> — matrícula " + esc(rec.matricula) + "</p>" +
+    '<div class="nota">' + fmt(rec.nota) + ' <small>/ ' + fmt(CFG.VALOR_TOTAL) + " pontos</small></div>" +
+    "<p>" + rec.acertos + " acertos em " + TOTAL + " questões · tempo utilizado " + durBR(rec.duracaoSeg) + "</p>" +
+    '<table class="parts"><tr><th>Parte</th><th>Acertos</th></tr>' + partes + "</table>" +
+    '<div><b>Desempenho por questão</b> <span style="font-size:.85rem;color:var(--muted)">(verde = acerto · vermelho = erro · cinza = em branco)</span></div><div class="chips">' + chips + "</div>" +
+    '<div id="srv-status" class="status warn">Registrando sua nota no servidor…</div>' +
+    '<p style="margin-bottom:4px"><b>Comprovante</b> — guarde ou envie ao professor:</p><textarea class="cod" id="cod" readonly>' + esc(rec.comprovante) + '</textarea>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn sec" id="b-copiar">Copiar comprovante</button><button class="btn sec" id="b-sair">Sair</button><button class="btn" id="b-refazer">Preciso refazer (autorização do professor)</button></div>';
+  $("b-copiar").onclick = () => { const ta = $("cod"); ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand("copy"); } toast("Comprovante copiado."); };
+  $("b-sair").onclick = telaLogin;
+  $("b-refazer").onclick = () => refazer(rec.matricula);
+  show("s-res");
+}
+
+function atualizarStatusServidor(r) {
+  const el = $("srv-status"); if (!el) return;
+  if (r.estado === "ok") { el.className = "status ok"; el.textContent = "Nota registrada no servidor com sucesso."; }
+  else if (r.estado === "duplicada") {
+    el.className = "status warn";
+    el.textContent = "Já havia uma nota registrada para esta matrícula" + (r.registro ? " (" + fmt(r.registro.nota) + " pontos, em " + dataBR(r.registro.data) + ")" : "") + ". A primeira nota registrada é a que vale.";
+  } else { el.className = "status bad"; el.textContent = "Não foi possível registrar no servidor agora. Envie o comprovante abaixo ao professor para que a nota seja lançada."; }
+}
+
+async function registrarNoServidor(rec) {
+  try {
+    const r = await fetch(CFG.API, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ matricula: rec.matricula, nome: rec.nome, respostas: rec.respostas, duracaoSeg: rec.duracaoSeg, data: rec.data }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 201) return { estado: "ok", registro: j.registro };
+    if (r.status === 409) return { estado: "duplicada", registro: j.registro };
+    return { estado: "erro" };
+  } catch (e) { return { estado: "erro" }; }
+}
+
+function enviarFormulario(rec) {
+  try {
+    const body = new URLSearchParams({
+      "form-name": CFG.FORM, matricula: rec.matricula, nome: rec.nome, acertos: String(rec.acertos), nota: fmt(rec.nota),
+      data: rec.data, duracao: durBR(rec.duracaoSeg), respostas: rec.respostas, comprovante: rec.comprovante
+    }).toString();
+    fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body }).catch(() => {});
+  } catch (e) {}
+}
+
+/* ============================================================
+   ÁREA DO PROFESSOR
+   ============================================================ */
+let profSenha = "";
+let profRegs = [];
+
+async function abrirProfessor() {
+  const s = await perguntaSenha("Área do professor", "Informe a senha para acessar os resultados.");
+  if (s === null) return;
+  if (s !== CFG.SENHA_PROF) { toast("Senha incorreta."); return; }
+  profSenha = s;
+  show("s-prof");
+  desenharProf();
+  atualizarDoServidor();
+}
+
+function todosRegistros() {
+  const imp = jget(CFG.CHAVE_IMPORT, {});
+  const mapa = {};
+  Object.keys(imp).forEach((m) => { mapa[m] = Object.assign({}, imp[m], { origem: "importado" }); });
+  profRegs.forEach((r) => { mapa[r.matricula] = Object.assign({}, r, { origem: "servidor" }); });
+  return Object.values(mapa).sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+}
+
+function desenharProf() {
+  const regs = todosRegistros();
+  const feitos = new Set(regs.map((r) => r.matricula));
+  const pend = Object.keys(ALUNOS).filter((m) => !feitos.has(m)).map((m) => ALUNOS[m]).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const media = regs.length ? regs.reduce((s, r) => s + r.nota, 0) / regs.length : 0;
+  const linhas = regs.map((r) =>
+    '<tr><td>' + esc(r.matricula) + "</td><td>" + esc(r.nome) + "</td><td>" + r.acertos + " / " + TOTAL + "</td><td><b>" + fmt(r.nota) + "</b></td><td>" + esc(dataBR(r.data)) + "</td><td>" + durBR(r.duracaoSeg) + "</td><td>" + esc(r.origem) + '</td><td style="white-space:nowrap"><button class="btn sm sec" data-ver="' + esc(r.matricula) + '">respostas</button> <button class="btn sm danger" data-rem="' + esc(r.matricula) + '">remover / liberar</button></td></tr>' +
+    '<tr id="det-' + esc(r.matricula) + '" class="hidden"><td colspan="8">' + detalheResp(r) + "</td></tr>").join("");
+  const gab = QUESTOES.map((q, i) => "<div><b>" + pad(i + 1) + ".</b> " + LETRAS[GABARITO[i]] + ' <span style="color:var(--muted)">(' + esc(EXAMES[q.exam].curso.split(",")[0]) + ")</span></div>").join("");
+  $("prof-box").innerHTML =
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2>Área do professor — resultados</h2><button class="btn sec" id="p-sair">Sair da área do professor</button></div>' +
+    '<div class="tools"><button class="btn" id="p-atual">Atualizar do servidor</button><button class="btn sec" id="p-csv">Exportar CSV</button><button class="btn danger" id="p-apagar">Apagar todas as notas</button></div>' +
+    '<div id="p-msg" class="status warn hidden"></div>' +
+    "<p>" + regs.length + " prova(s) registrada(s) · média " + fmt(media) + " / " + fmt(CFG.VALOR_TOTAL) + (temRoster ? " · pendentes: " + pend.length : "") + "</p>" +
+    '<div class="scroll"><table class="tb"><tr><th>Matrícula</th><th>Nome</th><th>Acertos</th><th>Nota</th><th>Entrega</th><th>Tempo</th><th>Origem</th><th>Ações</th></tr>' + (linhas || '<tr><td colspan="8">Nenhuma prova registrada.</td></tr>') + "</table></div>" +
+    (temRoster && pend.length ? '<p style="margin-top:12px"><b>Ainda não entregaram:</b> ' + pend.map(esc).join("; ") + "</p>" : "") + "</div>" +
+    '<div class="card"><h2>Importar comprovante</h2><p>Caso o servidor não tenha recebido a nota, cole aqui o comprovante enviado pelo aluno (um por linha).</p><textarea id="p-imp" class="cod" placeholder="SIMIA-…"></textarea><div class="tools" style="margin-top:10px"><button class="btn" id="p-imp-btn">Importar</button></div></div>' +
+    '<div class="card"><h2>Gabarito oficial</h2><p style="margin:0 0 8px;color:var(--muted)">Numeração da prova-base. Cada aluno recebe questões e alternativas em ordem diferente; a correção usa a questão e a alternativa originais.</p><div class="gab">' + gab + "</div></div>";
+  $("p-sair").onclick = telaLogin;
+  $("p-atual").onclick = atualizarDoServidor;
+  $("p-csv").onclick = exportarCSV;
+  $("p-apagar").onclick = apagarTudo;
+  $("p-imp-btn").onclick = importar;
+  $("prof-box").onclick = async (ev) => {
+    const v = ev.target.closest("[data-ver]"); if (v) { $("det-" + v.dataset.ver).classList.toggle("hidden"); return; }
+    const r = ev.target.closest("[data-rem]"); if (r) removerLiberar(r.dataset.rem);
+  };
+}
+
+function detalheResp(r) {
+  const cs = QUESTOES.map((q, i) => {
+    const x = r.respostas[i]; const cls = x === "-" ? "b" : (x === LETRAS[GABARITO[i]] ? "c" : "e");
+    return '<div class="chip ' + cls + '" title="Q' + (i + 1) + ' · marcou ' + x + " · gabarito " + LETRAS[GABARITO[i]] + '">' + (i + 1) + "<br>" + x + "</div>";
+  }).join("");
+  return '<div class="chips">' + cs + "</div>";
+}
+
+function msgProf(t, tipo) { const m = $("p-msg"); if (!m) return; m.className = "status " + (tipo || "warn"); m.textContent = t; }
+
+async function atualizarDoServidor() {
+  msgProf("Consultando o servidor…", "warn");
+  try {
+    const r = await fetch(CFG.API + "?senha=" + encodeURIComponent(profSenha));
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    profRegs = j.registros || [];
+    desenharProf(); msgProf("Atualizado: " + profRegs.length + " registro(s) no servidor.", "ok");
+  } catch (e) {
+    desenharProf();
+    msgProf("Não foi possível consultar o servidor agora (a função “registrar” pode não estar publicada). Use a importação manual de comprovantes.", "bad");
+  }
+}
+
+async function removerLiberar(m) {
+  const reg = todosRegistros().find((r) => r.matricula === m);
+  const ok = await confirmar("Remover / liberar", "Apagar a nota de <b>" + esc(reg ? reg.nome : m) + "</b> e liberar nova tentativa?", "Remover", true);
+  if (!ok) return;
+  try { await fetch(CFG.API + "?senha=" + encodeURIComponent(profSenha) + "&matricula=" + encodeURIComponent(m), { method: "DELETE" }); } catch (e) {}
+  const imp = jget(CFG.CHAVE_IMPORT, {}); delete imp[m]; lsSet(CFG.CHAVE_IMPORT, JSON.stringify(imp));
+  profRegs = profRegs.filter((r) => r.matricula !== m);
+  desenharProf(); toast("Registro removido. O aluno deve usar “Preciso refazer” no dispositivo dele para limpar o bloqueio local.", 6000);
+}
+
+async function apagarTudo() {
+  const t = await new Promise((res) => {
+    const m = modal('<h3>Apagar todas as notas</h3><p>Esta ação remove <b>todas</b> as notas do servidor e as importadas. Digite <b>APAGAR</b> para confirmar:</p><input id="m-x" type="text" autocomplete="off"><div class="row"><button class="btn sec" id="m-c">Cancelar</button><button class="btn danger" id="m-o">Apagar tudo</button></div>', (r) => {
+      r.querySelector("#m-x").focus();
+      r.querySelector("#m-o").onclick = () => { const v = r.querySelector("#m-x").value; m.close(); res(v); };
+      r.querySelector("#m-c").onclick = () => { m.close(); res(null); };
+    });
+  });
+  if (t !== "APAGAR") { if (t !== null) toast("Texto incorreto. Nada foi apagado."); return; }
+  try { await fetch(CFG.API + "?senha=" + encodeURIComponent(profSenha) + "&tudo=1", { method: "DELETE" }); } catch (e) {}
+  lsDel(CFG.CHAVE_IMPORT); profRegs = [];
+  desenharProf(); toast("Todas as notas foram apagadas.");
+}
+
+function importar() {
+  const linhas = $("p-imp").value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  const imp = jget(CFG.CHAVE_IMPORT, {}); let n = 0; const erros = [];
+  linhas.forEach((l) => { const r = lerComprovante(l); if (r.erro) erros.push(r.erro); else { if (!imp[r.rec.matricula]) { imp[r.rec.matricula] = r.rec; n++; } } });
+  lsSet(CFG.CHAVE_IMPORT, JSON.stringify(imp));
+  desenharProf();
+  msgProf(n + " comprovante(s) importado(s)." + (erros.length ? " Problemas: " + erros.join(" | ") : ""), erros.length ? "warn" : "ok");
+}
+
+function exportarCSV() {
+  const regs = todosRegistros();
+  const cab = ["matricula", "nome", "acertos", "total", "nota", "data", "duracao", "respostas", "origem"];
+  const lin = [cab.join(";")].concat(regs.map((r) => [r.matricula, r.nome, r.acertos, TOTAL, String(r.nota).replace(".", ","), r.data, durBR(r.duracaoSeg), r.respostas, r.origem].map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(";")));
+  const blob = new Blob(["﻿" + lin.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "resultados_prova_hardware_educacional.csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ============================================================
+   INICIALIZAÇÃO
+   ============================================================ */
+$("btn-entrar").onclick = entrar;
+$("in-mat").onkeydown = (e) => { if (e.key === "Enter") entrar(); };
+$("btn-prof").onclick = abrirProfessor;
+$("btn-iniciar").onclick = iniciar;
+$("btn-capa-sair").onclick = () => { clearInterval(leituraId); $("espera-fixa").classList.add("hidden"); telaLogin(); };
+/* Proteção contra cópia na tela da prova: bloqueia selecionar, copiar, recortar, arrastar e menu de contexto */
+(function () {
+  const naProva = (ev) => { const t = ev.target; return t && t.nodeType === 1 ? t.closest("#s-prova") : (t && t.parentElement && t.parentElement.closest("#s-prova")); };
+  ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach((nome) =>
+    document.addEventListener(nome, (ev) => { if (naProva(ev)) ev.preventDefault(); }, true));
+  document.addEventListener("keydown", (ev) => {
+    if (!naProva(ev) && $("s-prova").classList.contains("hidden")) return;
+    if ($("s-prova").classList.contains("hidden")) return;
+    const k = (ev.key || "").toLowerCase();
+    if ((ev.ctrlKey || ev.metaKey) && ["c", "x", "a", "p", "s", "u"].includes(k)) { ev.preventDefault(); toast("Copiar, imprimir e salvar estão desativados durante a prova."); }
+  }, true);
+})();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && estado && estado.fim && !finalizando && !$("s-prova").classList.contains("hidden")) tick(); });
+telaLogin();
+</script>
+</body>
+</html>

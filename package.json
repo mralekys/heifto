@@ -1,0 +1,9 @@
+{
+  "name": "prova-hardware-educacional-pedagogia",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Prova interativa de Hardware Educacional (Pedagogia - IFTO) com registro de resultados via Netlify Function + Netlify Blobs.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
